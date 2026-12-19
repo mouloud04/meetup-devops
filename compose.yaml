@@ -1,14 +1,20 @@
-# ATELIER — Étape 1 bis : décrivez l'application complète (web + Redis).
-# Solution dans le livret (section 1).
+
+# ATELIER — Étape 1 bis : application complète (web + Redis)
+
 services:
   web:
-    # TODO : construire l'image depuis le Dockerfile du dossier courant
-    # TODO : publier le port 8000 de l'hôte vers le port 8000 du conteneur
-    # TODO : variable d'environnement REDIS_HOST pointant vers le service redis
-    # TODO : démarrer après redis
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      REDIS_HOST: redis
+    depends_on:
+      - redis
 
   redis:
-    # TODO : image redis:7-alpine
-    # TODO : un volume nommé « redis-data » monté sur /data
+    image: redis:7-alpine
+    volumes:
+      - redis-data:/data
 
-# TODO : déclarer le volume nommé
+volumes:
+  redis-data:
