@@ -1,18 +1,17 @@
-# ATELIER — Étape 4 : le Deployment. Solution dans le livret (section 4).
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: meetup-app
 spec:
-  replicas: TODO                 # 3 réplicas
-  selector:
-    matchLabels:
-      app: TODO                  # doit correspondre aux labels du template !
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
-      maxSurge: TODO             # étape 5 : 1 pod en plus au maximum
-      maxUnavailable: TODO       # étape 5 : jamais un pod de moins
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: meetup-app
   template:
     metadata:
       labels:
@@ -20,8 +19,24 @@ spec:
     spec:
       containers:
         - name: web
-          image: docker.io/VOTRE_UTILISATEUR/meetup-app:latest
+          image: docker.io/mouloudhadid/meetup-app:latest
           ports:
-            - containerPort: TODO
-          # TODO (étape 5) : readinessProbe et livenessProbe HTTP sur /health, port 8000
-          # TODO (bonus)   : resources.requests (cpu 100m, memory 128Mi) et limits (memory 256Mi)
+            - containerPort: 8000
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 2
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              memory: 256Mi
